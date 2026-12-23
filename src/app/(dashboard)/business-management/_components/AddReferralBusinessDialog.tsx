@@ -296,6 +296,9 @@ export default function AddReferralBusinessDialog({
     if (!categoryId) return setFormMessage("Please select a category.");
     if (!stateName || !city) return setFormMessage("Please select the business state and city.");
     if (!businessEmail) return setFormMessage("Please enter the business email address.");
+    if (review && review.length < 10) {
+      return setFormMessage("Review must be at least 10 characters if provided.");
+    }
 
     const body = new FormData();
     body.append("businessName", businessName);
@@ -456,16 +459,32 @@ export default function AddReferralBusinessDialog({
             <legend className="text-xs font-semibold text-[#344054]">Your rating (optional)</legend>
             <div className="mt-2 flex items-center gap-2">
               {[1, 2, 3, 4, 5].map((value) => (
-                <button key={value} type="button" onClick={() => setRating(value)} className="rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#292D73]" aria-label={`${value} ${value === 1 ? "star" : "stars"}`}>
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setRating(rating === value ? 0 : value)}
+                  className="rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#292D73]"
+                  aria-label={`${value} ${value === 1 ? "star" : "stars"}`}
+                  aria-pressed={value <= rating}
+                >
                   <Star className={`h-7 w-7 ${value <= rating ? "fill-[#FFB800] text-[#FFB800]" : "text-[#98A2B3]"}`} />
                 </button>
               ))}
-              <span className="text-xs text-[#667085]">{rating ? `${rating}/5` : "Select rating"}</span>
+              <span className="text-xs text-[#667085]">{rating ? `${rating}/5` : "No rating"}</span>
+              {rating > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setRating(0)}
+                  className="ml-1 rounded px-2 py-0.5 text-xs font-medium text-[#667085] hover:bg-[#F2F4F7] hover:text-[#344054]"
+                >
+                  Clear
+                </button>
+              )}
             </div>
           </fieldset>
           <label className="block text-xs font-semibold text-[#344054]">
             Your review (optional)
-            <textarea name="review" minLength={10} maxLength={1500} rows={4} placeholder="Tell us about your experience with this business..." className={`${inputClass} resize-y`} />
+            <textarea name="review" maxLength={1500} rows={4} placeholder="Tell us about your experience with this business..." className={`${inputClass} resize-y`} />
           </label>
 
           {formMessage && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{formMessage}</p>}
